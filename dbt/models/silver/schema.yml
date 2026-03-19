@@ -1,0 +1,96 @@
+version: 2
+
+models:
+
+
+  - name: silver_customers
+    description: Cleaned customer data from RAW layer
+    columns:
+      - name: customer_id
+        description: Primary key for customer
+        tests:
+          - not_null
+          - unique
+
+      - name: customer_name
+        description: Customer full name
+
+      - name: nation_id
+        description: Nation reference ID
+
+      - name: account_balance
+        description: Customer account balance
+
+  - name: silver_orders
+    description: Cleaned orders data
+    columns:
+      - name: order_id
+        description: Primary key for orders
+        tests:
+          - not_null
+          - unique
+
+      - name: customer_id
+        description: Foreign key to customers
+        tests:
+          - not_null
+
+      - name: total_amount
+        description: Total order value
+
+      - name: order_date
+        description: Date of order
+
+  - name: silver_lineitems
+    description: Cleaned line items data
+    columns:
+      - name: order_id
+        description: Order reference
+
+      - name: price
+        description: Item price
+
+      - name: discount
+        description: Discount applied
+
+      - name: ship_date
+        description: Shipping date
+
+
+  - name: customer_revenue
+    description: Aggregated revenue per customer
+    columns:
+      - name: customer_id
+        description: Customer ID
+        tests:
+          - not_null
+
+      - name: customer_name
+        description: Customer name
+
+      - name: total_revenue
+        description: Total revenue per customer
+
+      - name: total_revenue_inr
+        description: Revenue converted to INR
+
+  - name: gold_orders
+    description: Incremental gold layer orders table with INR conversion
+    columns:
+      - name: order_id
+        description: Unique order identifier
+        tests:
+          - not_null
+          - unique
+
+      - name: customer_id
+        description: Customer reference
+
+      - name: total_amount
+        description: Order value
+
+      - name: total_amount_inr
+        description: Order value in INR
+
+      - name: order_date
+        description: Order date

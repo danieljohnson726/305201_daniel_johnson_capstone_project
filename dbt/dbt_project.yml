@@ -1,0 +1,12 @@
+name: capstone_dbt
+version: 1.0
+profile: capstone_profile
+
+models:
+  capstone_dbt:
+    silver:
+      +materialized: table
+      +schema: silver
+    gold:
+      +materialized: table
+      +schema: gold

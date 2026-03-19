@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+
+# Airflow
+logs/
+*.log
+
+# dbt
+target/
+dbt_packages/
+
+# Env / secrets
+.env
+profiles.yml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Virtual env
+venv/
