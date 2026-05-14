@@ -41,22 +41,6 @@ models:
       - name: order_date
         description: Date of order
 
-  - name: silver_lineitems
-    description: Cleaned line items data
-    columns:
-      - name: order_id
-        description: Order reference
-
-      - name: price
-        description: Item price
-
-      - name: discount
-        description: Discount applied
-
-      - name: ship_date
-        description: Shipping date
-
-
   - name: customer_revenue
     description: Aggregated revenue per customer
     columns:

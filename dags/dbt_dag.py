@@ -2,10 +2,18 @@ from airflow import DAG
 from airflow.operators.empty import EmptyOperator
 from airflow.operators.bash import BashOperator
 from datetime import datetime
+from airflow.providers.snowflake.operators.snowflake import SnowflakeOperator
+
+from utils.snowflake_ingestion import create_copy_task
 
 from cosmos import DbtTaskGroup, ProjectConfig, ProfileConfig
 
-DBT_PROJECT_PATH = "/opt/airflow/dbt"
+DBT_PROJECT_PATH = "/workspaces/305201_daniel_johnson_capstone_project/dbt"
+
+tables = [
+    {"name": "customers", "pattern": ".*customers.*.csv"},
+    {"name": "orders", "pattern": ".*orders.*.csv"},
+]
 
 with DAG(
     dag_id="cosmos_dbt_pipeline",
@@ -14,8 +22,22 @@ with DAG(
     catchup=False,
 ) as dag:
 
-    # Dummy task
-    load_raw = EmptyOperator(task_id="load_raw")
+    # setup infra
+    setup_infra = BashOperator(
+        task_id="setup_infra",
+        bash_command=f"cd {DBT_PROJECT_PATH} && dbt run-operation setup_infra"
+)
+
+
+    load_tasks = []
+
+    for t in tables:
+        task = create_copy_task(
+            task_id=f"load_{t['name']}",
+            table_name=f"cap_db.raw.{t['name']}",
+            file_pattern=t["pattern"],
+        )
+        load_tasks.append(task)
 
     # dbt run
     dbt_run = DbtTaskGroup(
@@ -33,8 +55,8 @@ with DAG(
     # dbt test (separate task)
     dbt_test = BashOperator(
         task_id="dbt_test",
-        bash_command="cd /opt/airflow/dbt && dbt test"
+        bash_command=f"cd {DBT_PROJECT_PATH} && dbt test"
     )
 
     # Flow
-    load_raw >> dbt_run >> dbt_test
+    setup_infra >> load_tasks >> dbt_run >> dbt_test
